@@ -1,6 +1,9 @@
 import * as pulumi from "@pulumi/pulumi";
 import * as azure from "@pulumi/azure-native";
 import * as k8s from "@pulumi/kubernetes";
+import { deployIngress } from "./ingress";
+import { configureNetworkPolicies } from "./networkPolicies";
+import { configureRbac } from "./rbac";
 
 const config = new pulumi.Config();
 const location = config.get("location") ?? "westeurope";
@@ -9,6 +12,14 @@ const hubVnetResourceId = config.require("hubVnetResourceId");
 const subscriptionId = config.require("subscriptionId");
 const postgresAdminUsername = config.get("postgresAdminUsername") ?? "acmeadmin";
 const postgresAdminPassword = config.requireSecret("postgresAdminPassword");
+const hubFirewallPrivateIp = config.get("hubFirewallPrivateIp") ?? "10.0.1.4";
+const hubAcrResourceId =
+  config.get("hubAcrResourceId") ??
+  `/subscriptions/${subscriptionId}/resourceGroups/rg-acme-hub-prod/providers/Microsoft.ContainerRegistry/registries/acracmehubprod`;
+const hubKeyVaultUri = config.get("hubKeyVaultUri") ?? "https://kv-acme-hub-prod.vault.azure.net/";
+const opcoPlatformGroupObjectId = config.get("opcoPlatformGroupObjectId") ?? "11111111-1111-1111-1111-111111111111";
+const opcoReadOnlyGroupObjectId = config.get("opcoReadOnlyGroupObjectId") ?? "22222222-2222-2222-2222-222222222222";
+const namespaceUserGroupObjectIds = config.getObject<Record<string, string>>("namespaceUserGroupObjectIds") ?? {};
 
 const tags = {
   workload: "acme-media",
@@ -339,6 +350,8 @@ const namespaces = [
   "publishing",
   "drm",
 ];
+const databasePrivateEndpointCidrs = ["10.6.17.0/24"];
+const databaseEgressPorts = [5432, 443, 10000];
 
 for (const ns of namespaces) {
   new k8s.core.v1.Namespace(ns, {
@@ -350,6 +363,30 @@ for (const ns of namespaces) {
     },
   }, { provider: k8sProvider });
 }
+
+configureNetworkPolicies({
+  provider: k8sProvider,
+  namespaces,
+  databasePrivateEndpointCidrs,
+  databaseEgressPorts,
+  hubFirewallPrivateIp,
+});
+
+deployIngress({
+  provider: k8sProvider,
+  keyVaultUri: hubKeyVaultUri,
+});
+
+configureRbac({
+  resourceGroupId: resourceGroup.id,
+  aksClusterId: aksCluster.id,
+  aksKubeletObjectId: aksCluster.identityProfile.apply((identityProfile) => identityProfile?.kubeletidentity?.objectId ?? ""),
+  namespaces,
+  opcoPlatformGroupObjectId,
+  opcoReadOnlyGroupObjectId,
+  namespaceUserGroupObjectIds,
+  hubAcrResourceId,
+});
 
 new k8s.apps.v1.StatefulSet("clickhouse-statefulset", {
   metadata: {
