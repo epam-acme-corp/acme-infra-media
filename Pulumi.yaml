@@ -16,3 +16,5 @@ config:
   acme-infra-media:postgresAdminPassword:
     secret: true
 
+backend:
+  url: azblob://pulumi-state
