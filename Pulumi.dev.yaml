@@ -1,0 +1,6 @@
+config:
+  acme-infra-media:hubVnetResourceId: /subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-acme-hub-prod/providers/Microsoft.Network/virtualNetworks/vnet-acme-hub-prod
+  acme-infra-media:subscriptionId: 00000000-0000-0000-0000-000000000000
+  acme-infra-media:postgresAdminPassword:
+    secure: v1:GectzzHwkex8cbRc:8Xl1RLUVIIIWvmTc7JiQlkEDrQrjK80icCa0Y/UT
+encryptionsalt: v1:9kVi67UC0kQ=:v1:Ymp1na/NR+Fc8dFx:RzaIdiT4yn9+/mN4XjZu3F3QQIkNxw==

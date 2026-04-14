@@ -1,0 +1,20 @@
+{
+  "name": "acme-infra-media",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Acme Media Spoke Infrastructure — Pulumi TypeScript",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "preview": "pulumi preview"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.9",
+    "typescript": "^5.5.3"
+  },
+  "dependencies": {
+    "@pulumi/azure-native": "^2.61.0",
+    "@pulumi/kubernetes": "^4.18.0",
+    "@pulumi/pulumi": "^3.124.0"
+  }
+}

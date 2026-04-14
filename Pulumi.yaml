@@ -1,0 +1,18 @@
+name: acme-infra-media
+runtime:
+  name: nodejs
+description: Acme Media Spoke Infrastructure — Pulumi TypeScript
+config:
+  acme-infra-media:location:
+    value: westeurope
+  acme-infra-media:resourceGroupName:
+    value: rg-acme-media-prod
+  acme-infra-media:hubVnetResourceId:
+    description: Resource ID of hub VNet from acme-infra-hub
+  acme-infra-media:subscriptionId:
+    description: Azure subscription ID
+  acme-infra-media:postgresAdminUsername:
+    value: acmeadmin
+  acme-infra-media:postgresAdminPassword:
+    secret: true
+
